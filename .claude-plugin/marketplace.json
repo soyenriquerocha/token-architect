@@ -1,0 +1,16 @@
+{
+  "name": "token-architect",
+  "description": "Token Architect: el plugin de Claude Code que le arma a Claude un mapa, buscadores y un índice local de tu proyecto para que no lo relea en cada sesión. Serie Architect de tododeia. / Claude Code plugin that builds Claude a map, custom finders and a local index of your project so it stops rereading everything each session.",
+  "owner": {
+    "name": "Enrique Rocha",
+    "url": "https://www.tododeia.com"
+  },
+  "plugins": [
+    {
+      "name": "token-architect",
+      "source": "./",
+      "description": "ES: Mapa corto, buscadores a la medida e índice al día en tu proyecto, todo local y con tu «sí» para tocar tus instrucciones. EN: A short map, custom finders and an always-current index in your project, all local, and nothing touches your instructions without your yes.",
+      "category": "productivity"
+    }
+  ]
+}

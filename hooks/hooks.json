@@ -1,0 +1,37 @@
+{
+  "description": "Token Architect. PreToolUse: la guardia de la serie Architect (las llaves no son para Claude; editar CLAUDE.md, el settings compartido o hooks, borrar carpetas, instalar global, git push y claude -p piden tu aprobación; subir código a servicios de modelos o vectores, buscadores con red, apagar protecciones y Claude en bucle se niegan siempre). Las reglas viven en scripts/guardia-reglas.json. El motor en el fondo solo actúa en proyectos con .token-architect/config.json: SessionStart inyecta el mapa corto, PostToolUse reindexa en segundo plano el archivo que Claude tocó y FileChanged reindexa cuando cambia un manifiesto. Ninguno llama al modelo ni a la red.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|WebFetch|mcp__.*",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guardia.mjs\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/inyectar-mapa.mjs\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/reindexar.mjs\" --hook", "async": true }
+        ]
+      }
+    ],
+    "FileChanged": [
+      {
+        "matcher": "package.json|pyproject.toml|go.mod|Cargo.toml|pnpm-workspace.yaml",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/reindexar.mjs\" --hook", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

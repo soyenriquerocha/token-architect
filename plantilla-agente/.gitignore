@@ -1,0 +1,21 @@
+# Llaves: nunca a git
+.env
+.env.*
+!.env.example
+# Lo personal de Claude Code en este proyecto: no se comparte con tu equipo
+.claude/settings.local.json
+CLAUDE.local.md
+# La guardia del proyecto corre solo donde está registrada (tu settings.local.json): no se sube
+.claude/hooks/guardia.mjs
+.claude/hooks/guardia-reglas.json
+# Token Architect: lo que nunca se versiona, aunque decidas versionar el índice
+.token-architect/respaldos/
+.token-architect/salidas/
+.token-architect/cuarentena/
+.token-architect/uso.jsonl
+.token-architect/.candado
+.token-architect/brief.md
+.token-architect/respuestas.json
+# Sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "token-architect",
+  "displayName": "Token Architect",
+  "version": "1.0.0",
+  "description": "Te entrevista y le arma a Claude, en tu proyecto, un mapa corto, buscadores a la medida en el lenguaje de tu proyecto y un índice que se pone al día solo, para que no relea todo en cada sesión. Todo corre en tu máquina, sin llaves ni llamadas a la API, y no toca tu CLAUDE.md sin tu «sí».",
+  "author": {
+    "name": "Enrique Rocha",
+    "url": "https://www.tododeia.com"
+  },
+  "homepage": "https://github.com/soyenriquerocha/token-architect",
+  "repository": "https://github.com/soyenriquerocha/token-architect",
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png",
+  "keywords": [
+    "tododeia",
+    "claude-code",
+    "agentes",
+    "tokens",
+    "contexto",
+    "busqueda"
+  ],
+  "network": {
+    "hosts": []
+  },
+  "experimental": {
+    "monitors": [
+      {
+        "name": "token-architect-monitor",
+        "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/vigilar.mjs\"",
+        "description": "Pone al día el índice de Token Architect con lo que cambia fuera de Claude. Sale en silencio si no lo encendiste en empezar."
+      }
+    ]
+  }
+}

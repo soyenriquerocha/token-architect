@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "proyecto": "«PROYECTO»",
+  "escala": "«ESCALA»",
+  "tipo": "«TIPO_PROYECTO»",
+  "lenguaje_buscadores": "«LENGUAJE_BUSCADORES»",
+  "interprete": "«INTERPRETE»",
+  "zonas_calientes": "«ZONAS_CALIENTES»",
+  "no_abrir": "«NO_ABRIR»",
+  "reglas": "«REGLAS»",
+  "ubicacion_regla": "«UBICACION_REGLA»",
+  "versionar_indice": "«VERSIONAR_INDICE»",
+  "instalado": "«FECHA»"
+}

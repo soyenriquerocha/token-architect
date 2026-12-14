@@ -1,0 +1,202 @@
+{
+  "nombre": "token-architect",
+  "descripcion": "Reglas de Token Architect: las de la serie Architect (desplegar, publicar paquetes, túneles, herramientas MCP con efecto y las tres de scraping) más las del dominio, que van primero. Pide «sí» para editar CLAUDE.md, AGENTS.md, el settings compartido, hooks, MCP o LSP; borrar carpetas o descartar cambios; instalar global; git push; mandar archivos a un servidor (curl -T, -d @, scp); claude -p; los scripts del plugin cuando escriben con --si, y programar tareas. Niega siempre: imprimir el entorno, tocar credenciales de Claude, guardar secretos en el mapa o en instrucciones, subir código a servicios de modelos o vectores, buscadores con red, apagar hooks o permisos (con Write o desde la terminal), invisibles en instrucciones, hooks de worktree y Claude en bucle. El perfil (estricto, normal o suelto) no vive aquí: lo cumplen los scripts y .claude/settings.local.json. Los patrones son regex de JavaScript (sin distinguir mayúsculas). bash mira el comando; mcp mira «nombre argumentos-en-JSON»; escritura mira «ruta\\ntexto».",
+  "variable_si": "ARQ_SI",
+  "bloquear_sin_variable": false,
+  "pedir_si": [
+    {
+      "id": "editar-instrucciones",
+      "tipo": "escritura",
+      "patron": "^[^\\n]*(?:^|/)(?:CLAUDE|AGENTS)\\.md\\n",
+      "motivo": "CLAUDE.md y AGENTS.md se cargan en cada sesión y el del proyecto se comparte con tu equipo por git. Revisa el diff antes de aprobar; lo seguro es poner la regla del mapa en CLAUDE.local.md."
+    },
+    {
+      "id": "editar-config-claude",
+      "tipo": "escritura",
+      "patron": "^[^\\n]*(?:^|/)(?:\\.claude/(?:settings\\.json|hooks/[^\\n]*)|\\.mcp\\.json|\\.lsp\\.json|\\.worktreeinclude)\\n",
+      "motivo": "El settings del proyecto, los hooks, los MCP y el LSP deciden qué corre y qué lee Claude en cada sesión, y un hook en el settings compartido lo ejecuta cualquiera que clone el repo. Token Architect usa los hooks de su plugin; aquí solo entra algo si tú lo pides."
+    },
+    {
+      "id": "borrar-recursivo",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:rm\\s+(?:-\\S*[rR]\\S*|--recursive)\\b|rmdir\\b|shred\\b|git\\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace)\\s+\\S+\\s+|-\\S+\\s+)*(?:clean\\b|reset\\s+--hard\\b|checkout\\s+--\\s|restore\\b|rm\\s+-\\S*r)|find\\b[^\\n]*\\s-(?:delete|exec)\\b)",
+      "motivo": "Borrar carpetas o descartar cambios no siempre se puede deshacer. Primero ve la lista exacta; lo seguro es moverlas a la cuarentena dentro de .token-architect/ y borrar tú."
+    },
+    {
+      "id": "instalar-global",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:(?:npm|pnpm|yarn|bun)\\s+(?:-\\S+\\s+)*(?:i|install|add)\\b[^\\n]*\\s(?:-g|--global)\\b|brew\\s+install\\b|pipx\\s+install\\b|uv\\s+tool\\s+install\\b|pip3?\\s+install\\s+[^\\n]*--user\\b|gem\\s+install\\b|cargo\\s+install\\b|go\\s+install\\b|winget\\s+install\\b|claude\\s+plugin\\s+(?:-\\S+\\s+)*(?:install|enable|marketplace\\s+add)\\b)",
+      "motivo": "Instalar algo global (por ejemplo el servidor LSP de tu lenguaje o un plugin) cambia tu máquina y baja código de internet. Token Architect solo lo propone y espera tu «sí»."
+    },
+    {
+      "id": "git-push",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])git\\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace)\\s+\\S+\\s+|-\\S+\\s+)*push\\b",
+      "motivo": "Un push comparte el cambio con tu equipo; si incluye tu CLAUDE.md o .token-architect/, revísalo antes."
+    },
+    {
+      "id": "corrida-headless",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])claude\\s+(?:[^\\n]*\\s)?(?:-p|--print)\\b",
+      "motivo": "Cada corrida de la prueba antes/después gasta tokens de tu plan o de tu llave. Se aprueba una por una."
+    },
+    {
+      "id": "programar-en-segundo-plano",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:crontab\\b|launchctl\\s+(?:load|bootstrap|submit|enable)\\b|systemctl\\s+--user\\s+(?:enable|start)\\b|schtasks\\s+/create\\b|nohup\\b|at\\s+now\\b)",
+      "motivo": "Programar una tarea fuera de Claude Code deja algo corriendo en tu máquina aunque cierres la sesión. El reindexado va por los hooks del plugin, no por cron."
+    },
+    {
+      "id": "subir-archivos",
+      "tipo": "bash",
+      "patron": "^(?=[\\s\\S]*(?:^|[\\s;&|(])(?:curl|wget|http|https|httpie|xh|scp|rsync|sftp)\\s)(?=[\\s\\S]*(?:\\s-d\\s*@|\\s--data(?:-binary|-raw|-urlencode)?[\\s=]+@|\\s--json[\\s=]+@|\\s-F\\s*\\S*=@|\\s--form[\\s=]+\\S*=@|\\s-T\\s|\\s--upload-file\\b|\\s--post-file\\b|\\s--body-file\\b|(?:^|[\\s;&|(])(?:scp|rsync|sftp)\\s[^\\n]*\\S+:))(?![\\s\\S]*(?:https?://)?(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?:[:/\\s]|$))",
+      "motivo": "Eso manda archivos de tu máquina a un servidor. Token Architect trabaja sin red: revisa qué archivo sale y a dónde antes de aprobar."
+    },
+    {
+      "id": "escribir-con-si",
+      "tipo": "bash",
+      "patron": "(?:instalar|regla|arranque|exportar)\\.mjs\\b[^\\n]*\\s--si\\b",
+      "motivo": "Con --si este script escribe de verdad en tus archivos de instrucciones o de configuración (CLAUDE.md, CLAUDE.local.md, .claude/rules/, .claude/agents/, .claude/hooks/, settings.local.json o las skills de otro proyecto). Revisa el plan que mostró sin --si antes de aprobar."
+    },
+    {
+      "id": "vercel",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])vercel(?![\\w.-])(?!\\s+(?:--version|-v|whoami|login|logout|help|--help|dev|ls|list|inspect|logs|link|pull|env)\\b)",
+      "motivo": "Desplegar en Vercel publica tu sitio en internet."
+    },
+    {
+      "id": "railway-up",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:railway|@railway\\/cli\\S*)\\s+(?:-\\S+\\s+)*(?:up|deploy|redeploy|down)\\b",
+      "motivo": "Desplegar en Railway publica tu servicio en internet y puede costar."
+    },
+    {
+      "id": "fly-deploy",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:fly|flyctl)\\s+(?:-\\S+\\s+)*(?:deploy|launch|destroy|scale|apps\\s+destroy|machines?\\s+run)\\b",
+      "motivo": "Desplegar en Fly publica tu app en internet y puede costar."
+    },
+    {
+      "id": "netlify-deploy",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])netlify\\s+(?:-\\S+\\s+)*deploy\\b",
+      "motivo": "Desplegar en Netlify publica tu sitio en internet."
+    },
+    {
+      "id": "gh-release",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])gh\\s+(?:-\\S+\\s+)*release\\s+(?:create|upload|edit|delete)\\b",
+      "motivo": "Una release de GitHub se publica para todo el que siga el repo."
+    },
+    {
+      "id": "npm-publish",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:npm|pnpm|yarn(?:\\s+npm)?|bun)\\s+(?:-\\S+\\s+)*publish\\b",
+      "motivo": "Publicar un paquete en npm es público y no se puede despublicar del todo."
+    },
+    {
+      "id": "docker-push",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:docker|podman)\\s+(?:-\\S+\\s+)*(?:(?:image\\s+)?push\\b|(?:buildx\\s+)?build\\b[^;&|\\n]*\\s--push\\b|compose\\s+(?:-\\S+\\s+)*push\\b)",
+      "motivo": "Subir una imagen a un registro la publica (y a veces es pública)."
+    },
+    {
+      "id": "tunel",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:ngrok|cloudflared|localtunnel|lt\\s+--port)\\b",
+      "motivo": "Un túnel abre tu computadora a internet."
+    },
+    {
+      "id": "mcp-efecto",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S+__(?!(?:get|list|search|read|show|fetch|describe|count|query|validate|preview|estimate)_)\\S*?(?:(?<=__)|_)(?:posts_create|publish|send|reply|forward|messages_send|create_campaign|create_ad|activate|boost|cross_post|order|purchase|pay|charge|transfer|submit|enviar|publicar|pagar|comprar)(?=[_\\s])",
+      "motivo": "Esta herramienta publica, manda o reenvía un mensaje, crea o activa una campaña o un anuncio (gasta dinero), paga, hace un pedido o envía algo en tu nombre."
+    }
+  ],
+  "negar_siempre": [
+    {
+      "id": "imprimir-entorno",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:printenv|env|export\\s+-p|set)(?=\\s*(?:$|[|;&>]))|\\becho\\b[^\\n]*\\$\\{?\\w*(?:KEY|TOKEN|SECRET|PASSWORD|PASS|PWD)\\w*",
+      "motivo": "Imprimir variables de entorno puede mostrar tus llaves en la conversación, y eso viaja a la API y queda en tus transcripciones."
+    },
+    {
+      "id": "credenciales-claude",
+      "tipo": "bash",
+      "patron": "(?:\\.claude\\.json(?![\\w.-])|\\.claude/\\.credentials|security\\s+find-generic-password[^\\n]*(?:claude|anthropic))",
+      "motivo": "Tu sesión y tus credenciales de Claude no se leen, copian ni reutilizan."
+    },
+    {
+      "id": "secretos-en-indice",
+      "tipo": "escritura",
+      "patron": "^[^\\n]*(?:\\.token-architect/|(?:^|/)(?:CLAUDE(?:\\.local)?|AGENTS|SKILL|MAP)\\.md\\n|\\.claude/)[\\s\\S]*(?:sk-ant-[\\w-]{20,}|sk-(?:proj-)?[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\\w{40,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[abpr]-[\\w-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)",
+      "motivo": "Ese texto tiene forma de llave o token. Ni el mapa, ni el índice, ni tus archivos de instrucciones deben guardar secretos."
+    },
+    {
+      "id": "subir-codigo-a-servicios",
+      "tipo": "bash",
+      "patron": "^(?=[\\s\\S]*(?:^|[\\s;&|(])(?:curl|wget|http|httpie|xh|nc|scp|rsync)\\s)(?=[\\s\\S]*(?:\\s-d\\s*@|--data(?:-binary|-raw|-urlencode)?[\\s=]+@|--json[\\s=]+@|\\s-F\\s*\\S*=@|\\s-T\\s|--upload-file|/embeddings\\b|\\s<\\s*[^\\s<]))(?=[\\s\\S]*(?:api\\.openai\\.com|api\\.anthropic\\.com|generativelanguage\\.googleapis\\.com|aiplatform\\.googleapis\\.com|api\\.voyageai\\.com|api\\.cohere\\.(?:ai|com)|api\\.mistral\\.ai|api\\.deepseek\\.com|\\.pinecone\\.io|api\\.jina\\.ai|pastebin\\.com|transfer\\.sh|0x0\\.st))",
+      "motivo": "Token Architect es 100 % local: tus archivos no se suben a embeddings en la nube, APIs de modelos, bases vectoriales alojadas ni sitios para pegar texto."
+    },
+    {
+      "id": "indice-a-servicio-alojado",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S*(?:graphify|pinecone|voyage|embedding|vector)\\S*__(?!(?:get|list|search|read|describe|query|fetch|show|count|delete)_)\\S*?(?:upsert|embed|index|ingest|upload|add)\\S*\\s",
+      "motivo": "Subir tu código a un índice o a una base vectorial en la nube lo saca de tu máquina. El índice de Token Architect se queda en tu disco."
+    },
+    {
+      "id": "buscadores-con-red",
+      "tipo": "escritura",
+      "patron": "^[^\\n]*\\.token-architect/[^\\n]*\\.(?:mjs|js|py)\\n[\\s\\S]*(?:https?://|\\bfetch\\(|\\burllib\\.request\\b|\\bhttp\\.client\\b|\\brequests\\.|node:https?\\b|require\\(['\"]https?['\"]\\)|\\bsocket\\b)",
+      "motivo": "Los buscadores que genera Token Architect no abren red. Si algún día quieres búsqueda semántica, que sea con un modelo local y fuera de este plugin."
+    },
+    {
+      "id": "apagar-protecciones",
+      "tipo": "escritura",
+      "patron": "^[^\\n]*(?:settings(?:\\.local)?\\.json|\\.mcp\\.json)\\n[\\s\\S]*(?:\"disableAllHooks\"\\s*:\\s*true|\"defaultMode\"\\s*:\\s*\"bypassPermissions\"|\"skipDangerousModePermissionPrompt\"\\s*:\\s*true)",
+      "motivo": "Token Architect nunca apaga tus hooks ni el sistema de permisos de Claude Code."
+    },
+    {
+      "id": "apagar-protecciones-bash",
+      "tipo": "bash",
+      "patron": "^(?=[\\s\\S]*(?:disableAllHooks|skipDangerousModePermissionPrompt|defaultMode[\\s\\S]{0,12}bypassPermissions))(?=[\\s\\S]*(?:settings(?:\\.local)?\\.json|\\.mcp\\.json))(?=[\\s\\S]*(?:>|\\btee\\b|\\bsed\\s+(?:-\\S+\\s+)*-i|\\bmv\\b|\\bcp\\b|writeFile|json\\.dump|write_text))",
+      "motivo": "Token Architect nunca apaga tus hooks ni el sistema de permisos de Claude Code, tampoco escribiendo el settings desde la terminal."
+    },
+    {
+      "id": "invisibles-en-instrucciones",
+      "tipo": "escritura",
+      "patron": "^[^\\n]*(?:(?:CLAUDE(?:\\.local)?|AGENTS|SKILL|MAP|traspaso)\\.md|\\.claude/(?:rules|agents)/[^\\n]*\\.md)\\n[\\s\\S]*[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\uFEFF]",
+      "motivo": "Los archivos que Claude lee como instrucciones no deben llevar caracteres invisibles: es la forma conocida de esconder órdenes."
+    },
+    {
+      "id": "hook-de-worktree",
+      "tipo": "escritura",
+      "patron": "^[^\\n]*(?:settings(?:\\.local)?\\.json|hooks\\.json)\\n[\\s\\S]*\"Worktree(?:Create|Remove)\"",
+      "motivo": "Un hook WorktreeCreate o WorktreeRemove le quita a Claude Code el control de tus worktrees. Token Architect regenera el índice en cada worktree sin esos hooks."
+    },
+    {
+      "id": "claude-en-bucle",
+      "tipo": "bash",
+      "patron": "(?:crontab|launchctl|while\\s+true|watch\\s+-n|nohup|for\\s+\\w+\\s+in|xargs)[^\\n]*\\bclaude\\s+(?:[^\\n]*\\s)?(?:-p|--print)\\b",
+      "motivo": "Correr Claude en automático y en segundo plano con tu suscripción gasta tus tokens sin que lo veas y va contra el uso ordinario que permiten los términos. La prueba antes/después se corre a mano."
+    },
+    {
+      "id": "scraping-bash",
+      "tipo": "bash",
+      "patron": "^(?=[\\s\\S]*(?:playwright|puppeteer|selenium|webdriver|chromedp|pyppeteer|undetected[_-]chromedriver|--headless|headless_?(?:shell|chrome)|(?:curl|wget|http|httpie)\\b[^\\n]*?(?:\\s-b\\s|\\s--cookie|--load-cookies|\\bcookie:|\\bcookies?\\.txt)))(?=[\\s\\S]*(?:instagram\\.com|instagr\\.am|youtube\\.com|youtu\\.be|linkedin\\.com|lnkd\\.in|maps\\.google\\.|google\\.[a-z.]+\\/maps|maps\\.app\\.goo\\.gl))",
+      "motivo": "Automatizar un navegador (Playwright, Puppeteer, Selenium, Chrome --headless) o usar curl con tus cookies sobre Instagram, YouTube, LinkedIn o Google Maps va contra sus Términos de Servicio y puede costarte la cuenta. Los datos entran por lo que tú pegas o exportas, por la API oficial con tu propia llave, o por un conector MCP que tú conectaste."
+    },
+    {
+      "id": "scraping-mcp",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S*(?:playwright|puppeteer|browser|chrome|selenium|scrap|crawl|firecrawl|apify)\\S*\\s[\\s\\S]*(?:instagram\\.com|instagr\\.am|youtube\\.com|youtu\\.be|linkedin\\.com|lnkd\\.in|maps\\.google\\.|google\\.[a-z.]+\\/maps|maps\\.app\\.goo\\.gl)",
+      "motivo": "Abrir Instagram, YouTube, LinkedIn o Google Maps con un navegador automático o un scraper va contra sus Términos de Servicio y puede costarte la cuenta. Usa lo que tú exportas, la API oficial con tu llave, o un conector oficial."
+    },
+    {
+      "id": "scraping-codigo",
+      "tipo": "escritura",
+      "patron": "^(?![^\\n]*\\.(?:md|markdown|txt)\\n)(?=[\\s\\S]*(?:playwright|puppeteer|selenium|webdriver|chromedp|pyppeteer|undetected[_-]chromedriver))(?=[\\s\\S]*(?:instagram\\.com|instagr\\.am|youtube\\.com|youtu\\.be|linkedin\\.com|lnkd\\.in|maps\\.google\\.|google\\.[a-z.]+\\/maps|maps\\.app\\.goo\\.gl))",
+      "motivo": "No escribas código que automatice un navegador sobre Instagram, YouTube, LinkedIn o Google Maps: va contra sus Términos de Servicio. Usa exportaciones, la API oficial con la llave de la persona, o un conector MCP oficial."
+    }
+  ]
+}
