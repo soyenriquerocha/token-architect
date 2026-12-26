@@ -271,7 +271,7 @@ again: the plugin’s hooks load when the session opens. If it still fails, open
 Token Architect is part of the **Architect series**: Claude Code plugins that interview you and build your own agent
 for Instagram, YouTube, LinkedIn, TikTok, replicas, trading, founders and, now, for Claude to search your project
 without rereading it. Made by [Enrique Rocha](https://www.tododeia.com) (@soyenriquerocha) for the
-[tododeia](https://www.tododeia.com) community, as part of the Claude Marathon 2026.
+[tododeia](https://www.tododeia.com) community.
 
 ## License
 

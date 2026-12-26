@@ -270,7 +270,7 @@ intentar: los hooks del plugin se cargan al abrir la sesión. Si sigue, abre un
 Token Architect es parte de la **serie Architect**: plugins de Claude Code que te entrevistan y arman tu propio agente
 para Instagram, YouTube, LinkedIn, TikTok, réplicas, trading, fundadores y, ahora, para que Claude busque en tu
 proyecto sin releerlo. Lo hizo [Enrique Rocha](https://www.tododeia.com) (@soyenriquerocha) para la comunidad de
-[tododeia](https://www.tododeia.com), como parte del Maratón Claude 2026.
+[tododeia](https://www.tododeia.com).
 
 ## Licencia
 
